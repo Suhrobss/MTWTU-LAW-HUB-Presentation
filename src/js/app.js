@@ -19,7 +19,7 @@ function render(fast) {
       if (fast) { e.style.transition = 'none'; e.offsetWidth; e.style.transition = ''; }
     });
   }
-  setShape(STEPS[cs][st](), fast);
+  setShape(STEPS[cs][st](), fast, !fast && sl.id === 'team' && st === TEAM_STEPS - 1);
   $('cur').textContent = String(cs + 1).padStart(2, '0');
   $('ttl').textContent = sl.dataset.title;
   [...prog.children].forEach((b, i) => b.style.setProperty('--p', i < cs ? 1 : i === cs ? (st + 1) / STEPS[cs].length : 0));
@@ -42,6 +42,11 @@ addEventListener('keydown', e => {
 $('viewport').addEventListener('click', e => { (e.clientX < innerWidth / 3 ? prev : next)(); $('hint').style.opacity = 0; });
 let mt; addEventListener('mousemove', () => { const v = $('viewport'); v.classList.add('cursor'); clearTimeout(mt); mt = setTimeout(() => v.classList.remove('cursor'), 1800); });
 addEventListener('resize', fit);
+
+/* значення біля стовпчиків тем (слайд 3) */
+DATA.topics.forEach((v, i) => { const d = document.createElement('div'); d.className = 'el tval'; d.dataset.s = 1; d.dataset.u = 1;
+  d.style.cssText = `left:${TOPIC_X0 + topicW(i) + 24}px;top:${TOPIC_Y[i] + 6}px;--d:${1.1 + i * .08}s`; d.textContent = v.toLocaleString('uk-UA').replace(/\u00a0/g, ' ');
+  $('topic-vals').parentNode.appendChild(d); });
 
 /* QR: чіткі SVG-картки (темні модулі на світлому тлі) */
 const qrSvg = m => { const n = m.length; let d = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (m[r][c]) d += `M${c} ${r}h1v1h-1z`;

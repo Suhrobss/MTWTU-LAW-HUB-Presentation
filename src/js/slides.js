@@ -3,9 +3,12 @@
    Кожен слайд = масив кроків; крок = функція, що повертає фігуру.
    ============================================================ */
 const DATA = {
-  views: { ig: 1900000, fb: 1587228, tt: 42587 },  // перегляди за рік*, джерело: попередня презентація
-  consultations: 700, seafarers: 500, workers: 200, wantJoin: 270
+  // перегляди 63 відео в Instagram за темами — внутрішня таблиця відео (період не вказано)
+  topics: [861872, 358799, 247721, 225648, 72259, 29061],
+  // консультації станом на 29.12.2025 (повідомлення ПРМТУ): 272 моряки, 52 працівники, решта без категорії
+  consultations: 346, seafarers: 272, workers: 52
 };
+const TOPIC_Y = [300, 385, 470, 555, 640, 725], TOPIC_X0 = 640, TOPIC_MAX = 980;
 
 /* ---------- 2. Напрями ---------- */
 const N2 = [330, 750, 1170, 1590];
@@ -21,30 +24,27 @@ function nodes(step) {
 }
 
 /* ---------- 3. Охоплення ---------- */
-function bars() {
-  const x0 = 520, mx = 1100, v = DATA.views;
-  return merge(...[['ig', 360, C.bright], ['fb', 500, C.cool], ['tt', 640, C.amber]].map(([k, y, c]) => rect(x0, y, Math.max(10, mx * v[k] / v.ig), 64, c)));
-}
+const topicW = i => Math.max(8, TOPIC_MAX * DATA.topics[i] / DATA.topics[0]);
+function bars() { return merge(...DATA.topics.map((v, i) => rect(TOPIC_X0, TOPIC_Y[i] + 2, topicW(i), 44, i === 0 ? C.amber : i < 2 ? C.bright : C.cool))); }
 
 /* ---------- 4. Результати: одна клітинка = одна консультація ---------- */
-const waffle = []; for (let k = 0; k < DATA.consultations; k++) waffle.push({ x: 150 + (k % 35) * 25, y: 300 + ((k / 35) | 0) * 25, k });
-const join = new Set(); { let seed = 20261; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; while (join.size < DATA.wantJoin) join.add((rnd() * DATA.consultations) | 0); }
+const waffle = []; for (let k = 0; k < DATA.consultations; k++) waffle.push({ x: 150 + (k % 35) * 25, y: 340 + ((k / 35) | 0) * 25, k });
 function wafflePts(stageN) {
-  const p = [], col = cl => (stageN >= 2 && join.has(cl.k)) ? C.amber : cl.k < DATA.seafarers ? C.bright : C.deep;
+  const p = [], col = cl => cl.k < DATA.seafarers ? C.bright : cl.k < DATA.seafarers + DATA.workers ? C.deep : C.dim;
   waffle.forEach(cl => { const c = col(cl); for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) p.push({ x: cl.x + dx * 4.5, y: cl.y + dy * 4.5, c }); });
-  return shape(p, g => { waffle.forEach(cl => { const c = col(cl); g.shadowBlur = 0; g.fillStyle = rgba(c, c === C.deep ? .95 : 1); g.fillRect(cl.x - 1, cl.y - 1, 11, 11); }); });
+  return shape(p, g => { waffle.forEach(cl => { const c = col(cl); g.shadowBlur = 0; g.fillStyle = rgba(c, c === C.dim ? .9 : 1); g.fillRect(cl.x - 1, cl.y - 1, 11, 11); }); });
 }
 
 /* ---------- 5. Команда ---------- */
 const LVL = [[0, 0], [0, 1], [-1, 2], [0, 2], [1, 2]];
 const slot = (i, mode) => { const [a, b] = LVL[i]; return mode === 'final' ? { x: 960 + a * 430, y: 300 + b * 225, s: 1 } : { x: 1420 + a * 250, y: 300 + b * 215, s: .78 }; };
 const FOCUS = { x: 570, y: 440, s: 2.3 };
-const TEAM_LOGO = { x: 660, y: 250, w: 600 };
+const TEAM_LOGO = { x: 510, y: 205, w: 900 }; // співрозмірно з ієрархією команди
 const TEAM_STEPS = 8; // 0 каркас · 1–5 фокуси · 6 команда · 7 маяк
 function teamPose(step) {
   return [0, 1, 2, 3, 4].map(i => {
     if (step === 0) return { ...slot(i, 'final'), vis: false, state: 'ghost' };
-    if (step >= 7) return { x: 960, y: 430, s: .35, vis: false, state: 'merged' };
+    if (step >= 7) return { ...slot(i, 'final'), vis: false, state: 'merged' };
     if (step === 6) return { ...slot(i, 'final'), vis: true, state: 'placed' };
     if (i + 1 < step) return { ...slot(i, 'side'), vis: true, state: 'placed' };
     if (i + 1 === step) return { ...FOCUS, vis: true, state: 'focus' };
@@ -103,11 +103,11 @@ function qrShape() {
 const STEPS = [
   [() => logo(660, 130, 600)],
   [0, 1, 2, 3, 4].map(k => () => nodes(k)),
-  [() => text('3 529 815', { y: 470, size: 270, max: 4800 }), () => bars(), () => text('795 926', { y: 450, size: 230, max: 4200, amber: .05 })],
-  [() => text('700+', { y: 470, size: 400, max: 4800, accent: true }), () => wafflePts(1), () => wafflePts(2)],
+  [() => text('1 795 360', { y: 470, size: 270, max: 4800 }), () => bars(), () => text('213 000', { y: 450, size: 260, max: 4400 }), () => text('1 480', { y: 450, size: 300, max: 4400, accent: true })],
+  [() => text('346', { y: 470, size: 420, max: 4800, accent: true }), () => wafflePts(1), () => text('3 з 4', { y: 450, size: 300, max: 4600 })],
   [...Array(TEAM_STEPS).keys()].map(k => () => teamShape(k)),
-  [() => text('ЧОМУ?', { y: 430, size: 300, max: 4400 }), () => text('ПРАВА', { y: 430, size: 280 }), () => text('ДОСТУП', { y: 430, size: 280 }), () => text('РАЗОМ', { y: 430, size: 280, accent: true })],
-  [() => merge(route(410, C.cool, false), route(670, C.cool, false)), () => route(520, C.bright, true), () => route(520, C.deep, true)],
+  [() => text('ЧОМУ?', { y: 430, size: 300, max: 4400 }), () => text('ПРАВА', { y: 430, size: 280 }), () => text('ДОСТУП', { y: 430, size: 280 }), () => text('МОЛОДЬ', { y: 430, size: 280 }), () => text('РАЗОМ', { y: 430, size: 280, accent: true })],
+  [() => merge(route(410, C.cool, false), route(670, C.cool, false)), () => route(470, C.bright, true), () => route(470, C.deep, true)],
   [0, 1, 2].map(k => () => net(k)),
   [() => qrShape()]
 ];
