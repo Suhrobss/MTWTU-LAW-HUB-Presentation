@@ -43,9 +43,9 @@ html,body{height:100%;background:#000;overflow:hidden;color:var(--ink);font-fami
 .amber{color:var(--amber)}
 
 /* S1 */
-.s1-kick{left:0;right:0;top:628px;text-align:center;font:500 17px var(--f-mono);letter-spacing:.3em;color:var(--amber)}
-.s1-name{left:0;right:0;top:668px;text-align:center;font:400 46px var(--f-display);letter-spacing:-.01em}
-.s1-lead{left:360px;right:360px;top:746px;text-align:center}
+.s1-kick{left:0;right:0;top:580px;text-align:center;font:500 17px var(--f-mono);letter-spacing:.3em;color:var(--amber)}
+.s1-name{left:260px;right:260px;top:618px;text-align:center;font:400 42px/1.22 var(--f-display);letter-spacing:-.01em}
+.s1-lead{left:340px;right:340px;top:740px;text-align:center}
 .s1-note{left:0;right:0;top:905px;text-align:center}
 
 /* S2 */
@@ -125,3 +125,12 @@ html,body{height:100%;background:#000;overflow:hidden;color:var(--ink);font-fami
 @media (prefers-reduced-motion:reduce){.el,.person{transition-duration:.01s!important}}
 
 .team-motto{left:0;right:0;top:720px;text-align:center;font:400 44px var(--f-display);letter-spacing:-.015em}
+
+/* читабельність поверх моря частинок */
+.slide .el,.hud{text-shadow:0 0 28px rgba(4,6,12,.95),0 0 10px rgba(4,6,12,.9),0 0 2px rgba(4,6,12,.9)}
+.person .ph img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) contrast(1.04)}
+.person{transition:transform 1.25s cubic-bezier(.65,0,.2,1),opacity 1.4s ease}
+.topic{left:96px;width:520px;font:700 24px/1.15 var(--f-display);letter-spacing:-.01em}
+.topic small{display:block;font:400 13px var(--f-mono);letter-spacing:.14em;color:var(--mute);margin-top:6px;text-transform:uppercase}
+.tval{font:500 28px var(--f-mono)}
+.wp p{font:400 18px/1.45 var(--f-text);color:#c3cde0;margin-top:12px}
