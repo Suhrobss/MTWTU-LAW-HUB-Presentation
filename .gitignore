@@ -1,0 +1,4 @@
+sh_*.png
+*.tgz
+__pycache__/
+.DS_Store
