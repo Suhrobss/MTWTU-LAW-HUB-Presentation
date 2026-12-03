@@ -59,7 +59,9 @@ def main():
                 .replace("{{SCRIPT}}", script)
                 .replace("{{BADGE}}", badge).replace("{{LOGO}}", logo)
                 .replace("{{VERSION}}", VERSION))
-    left = re.findall(r"\{\{[A-Z_]+\}\}", html)
+    for f in sorted((ASSETS / "team").glob("*.jpg")):
+        html = html.replace("{{TEAM_" + f.stem + "}}", b64(f, "image/jpeg"))
+    left = re.findall(r"\{\{[A-Za-z_]+\}\}", html)
     if left:
         raise SystemExit(f"Незаповнені місця: {left}")
     DIST.mkdir(exist_ok=True)

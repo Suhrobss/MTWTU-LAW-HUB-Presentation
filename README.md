@@ -33,6 +33,7 @@ https://suhrobss.github.io/MTWTU-LAW-HUB-Presentation/ — оновлюєтьс�
 | Посилання для QR | `content/links.json` |
 | Кольори, шрифти, відступи | `src/styles.css` (`:root`) |
 | Логотип | `assets/logo/` |
+| Фото команди | `assets/team/` (квадрат 360×360) |
 
 Після змін виконайте збірку:
 
