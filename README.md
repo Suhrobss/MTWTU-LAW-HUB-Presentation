@@ -55,7 +55,7 @@ python build.py
 
 ```
 src/            вихідний код
-  index.html    розмітка 12 слайдів
+  index.html    розмітка 13 слайдів
   styles.css    стилі
   js/engine.js  сцена: частинки + чіткий шар
   js/shapes.js  фігури (текст, логотип, кільця, лінії…)

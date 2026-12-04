@@ -79,13 +79,13 @@ function route(y, c, big) {
 
 /* ---------- 8. Поширення ---------- */
 function net(step) {
-  const X = 1240, Y = 530, parts = [disc(X, Y, 34, 300, C.amber)];
+  const X = 1240, Y = 530, lit = step >= 3, parts = [disc(X, Y, lit ? 40 : 34, 300, C.amber)];
   if (step >= 1) for (let k = 0; k < 6; k++) {
     const a = k / 6 * Math.PI * 2 - Math.PI / 2, x = X + Math.cos(a) * 190, y = Y + Math.sin(a) * 190;
-    parts.push(line(X, Y, x, y, C.cool, 10), disc(x, y, 20, 110, C.bright));
+    parts.push(line(X, Y, x, y, lit ? C.amber : C.cool, 10), disc(x, y, 20, 110, lit ? C.amber : C.bright));
     if (step >= 2) for (let j = -1.5; j <= 1.5; j++) {
       const b = a + j * .24, x2 = X + Math.cos(b) * 350, y2 = Y + Math.sin(b) * 350;
-      parts.push(line(x, y, x2, y2, C.dim, 10), disc(x2, y2, 11, 40, j === .5 && k % 2 ? C.amber : C.cool));
+      parts.push(line(x, y, x2, y2, lit ? C.cool : C.dim, 10), disc(x2, y2, 11, 40, lit ? C.bright : j === .5 && k % 2 ? C.amber : C.cool));
     }
   }
   return merge(...parts);
@@ -156,7 +156,8 @@ const STEPS = [
   [0, 1, 2, 3].map(k => () => chatShape(k)),
   [() => merge(route(410, C.cool, false), route(670, C.cool, false)), () => route(470, C.bright, true), () => route(470, C.deep, true)],
   [quizTitle, ...QUIZ_ANS.flatMap(a => [quizQ, () => quizA(a)])],
-  [0, 1, 2].map(k => () => net(k)),
+  [() => text('200+', { y: 450, size: 360, max: 4600, accent: true }), () => route(470, C.bright, true), () => text('2 ДНІ', { y: 440, size: 300, max: 4400, ok: true })],
+  [0, 1, 2, 3].map(k => () => net(k)),
   [() => qrShape()]
 ];
 // кроки, між якими частинки перетікають плавно (без перельоту)
