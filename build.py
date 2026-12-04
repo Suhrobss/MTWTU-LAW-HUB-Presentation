@@ -51,7 +51,7 @@ def qr_data():
 def main():
     logo = b64(ASSETS / "logo" / "logo-gold.png", "image/png")
     badge = b64(ASSETS / "logo" / "logo-badge.png", "image/png")
-    js = "\n".join((SRC / "js" / f).read_text(encoding="utf-8") for f in ("engine.js", "shapes.js", "slides.js", "app.js"))
+    js = "\n".join((SRC / "js" / f).read_text(encoding="utf-8") for f in ("engine.js", "shapes.js", "mapdata.js", "slides.js", "notes.js", "presenter.js", "app.js"))
     script = f"const QR={json.dumps(qr_data())};\nconst LOGO_SRC='{logo}';\n(()=>{{\n{js}\n}})();"
     html = (SRC / "index.html").read_text(encoding="utf-8")
     html = (html.replace("{{FONTS}}", fonts_css())

@@ -101,14 +101,63 @@ function qrShape() {
   return shape(p, null);
 }
 
+/* ---------- 5. Карта: з будь-якої точки світу ---------- */
+// проєкція мусить збігатися з tools/make_map.py
+const MAPP = { lon0: -128, lat1: 65.5, kx: 9.09, ky: 12.86, x0: 96, y0: 250 };
+const proj = (lat, lon) => ({ x: MAPP.x0 + (lon - MAPP.lon0) * MAPP.kx, y: MAPP.y0 + (MAPP.lat1 - lat) * MAPP.ky });
+const HUB = proj(46.48, 30.73); // Одеса
+// країни з таблиці звернень LAW HUB; lx/ly — зсув підпису, a — вирівнювання (l/r/c)
+const PLACES = [
+  { n: 'США', lat: 39.5, lon: -98, lx: 0, ly: 26, a: 'c' },
+  { n: 'Німеччина', lat: 51.2, lon: 10.4, lx: 0, ly: -50, a: 'c' },
+  { n: 'Молдова', lat: 47.4, lon: 28.6, lx: 8, ly: -46, a: 'l' },
+  { n: 'Румунія', lat: 45.9, lon: 24.9, lx: -18, ly: -16, a: 'r' },
+  { n: 'Болгарія', lat: 42.7, lon: 25.3, lx: -16, ly: 10, a: 'r' },
+  { n: 'Грузія', lat: 42.2, lon: 43.6, lx: 14, ly: 10, a: 'l' }
+].map(o => ({ ...o, ...proj(o.lat, o.lon) }));
+const SHIPS = [[37.5, -42], [34.6, 18.6], [57.2, 3]].map(([a, b]) => proj(a, b));
+let LAND = null;
+function landPts() {
+  if (!LAND) { LAND = []; for (let i = 0, k = 0; i < MAP_PTS.length; i += 6, k++) LAND.push({ x: parseInt(MAP_PTS.substr(i, 3), 16), y: parseInt(MAP_PTS.substr(i + 3, 3), 16), c: (k * 7) % 10 < 3 ? C.dim : C.deep }); }
+  return LAND;
+}
+function mapShape(step) {
+  const L = landPts().map(q => ({ ...q }));
+  const cl = v => v < 0 ? 0 : v > 1 ? 1 : v, edge = q => cl((q.x - 96) / 140) * cl((1824 - q.x) / 140) * cl((q.y - 250) / 80) * cl((784 - q.y) / 70);
+  const parts = [shape(L, g => { g.shadowBlur = 0; L.forEach(q => { g.fillStyle = rgba(q.c === C.dim ? C.deep : C.cool, (q.c === C.dim ? .55 : .85) * edge(q)); g.fillRect(q.x - 1.8, q.y - 1.8, 3.6, 3.6); }); })];
+  if (step >= 1) {
+    PLACES.forEach(o => { const d = Math.hypot(HUB.x - o.x, HUB.y - o.y); if (d > 30) parts.push(arc(o.x, o.y, HUB.x, HUB.y, Math.max(26, d * .3), C.bright)); parts.push(disc(o.x, o.y, 7, 40, C.bright)); });
+    SHIPS.forEach(o => { const d = Math.hypot(HUB.x - o.x, HUB.y - o.y); parts.push(arc(o.x, o.y, HUB.x, HUB.y, d * .22, C.amber, 9, .6), disc(o.x, o.y, 6, 30, C.amber)); });
+  }
+  parts.push(ring(HUB.x, HUB.y, 26, 120, C.amber, 3, 2), disc(HUB.x, HUB.y, 12, 90, C.amber));
+  return merge(...parts);
+}
+
+/* ---------- 8. Реальне звернення: рамка «месенджера» ---------- */
+const CHAT_FRAME = { x: 770, y: 136, w: 1062, h: 800, r: 40 };
+function chatShape(step) {
+  return rrect(CHAT_FRAME.x, CHAT_FRAME.y, CHAT_FRAME.w, CHAT_FRAME.h, CHAT_FRAME.r, step >= 3 ? C.ok : C.cool, 6);
+}
+
+/* ---------- 10. Правда чи міф ---------- */
+const QUIZ_ANS = ['МІФ', 'ПРАВДА', 'МІФ', 'МІФ'];
+const quizTitle = () => merge(text('ПРАВДА', { y: 320, size: 190, max: 2900 }), text('ЧИ МІФ?', { y: 500, size: 190, max: 2900, accent: true }));
+const quizQ = () => text('?', { y: 300, size: 330, max: 2600, c: C.cool, amber: .08 });
+const quizA = a => a === 'ПРАВДА' ? text('ПРАВДА', { y: 300, size: 230, max: 4200, ok: true }) : text('МІФ', { y: 300, size: 250, max: 4200, accent: true });
+
 const STEPS = [
   [() => logo(660, 130, 600)],
   [0, 1, 2, 3].map(k => () => nodes(k)),
   [() => text('1 795 360', { y: 470, size: 270, max: 4800 }), () => bars(), () => text('213 000', { y: 450, size: 260, max: 4400 }), () => text('1 480', { y: 450, size: 300, max: 4400, accent: true })],
   [() => text('1 000+', { y: 470, size: 380, max: 4800, accent: true }), () => wafflePts(1), () => text('600', { y: 450, size: 340, max: 4600 })],
+  [() => mapShape(0), () => mapShape(1)],
   [...Array(TEAM_STEPS).keys()].map(k => () => teamShape(k)),
-  [() => merge(text('ЧОМУ ВАРТО ЗНАТИ', { y: 400, size: 112, maxW: 1720, max: 3900 }), text('ПРО MTWTU LAW HUB?', { y: 560, size: 112, maxW: 1720, max: 3900, accent: true })), () => text('ПРАВА', { y: 430, size: 280 }), () => text('ДОСТУП', { y: 430, size: 280 }), () => text('МОЛОДЬ', { y: 430, size: 280 }), () => text('РАЗОМ', { y: 430, size: 280, accent: true })],
+  [() => merge(text('ЧОМУ ВАРТО ЗНАТИ', { y: 400, size: 112, maxW: 1720, max: 2900 }), text('ПРО MTWTU LAW HUB?', { y: 560, size: 112, maxW: 1720, max: 2900, accent: true })), () => text('ПРАВА', { y: 430, size: 280 }), () => text('ДОСТУП', { y: 430, size: 280 }), () => text('МОЛОДЬ', { y: 430, size: 280 }), () => text('РАЗОМ', { y: 430, size: 280, accent: true })],
+  [0, 1, 2, 3].map(k => () => chatShape(k)),
   [() => merge(route(410, C.cool, false), route(670, C.cool, false)), () => route(470, C.bright, true), () => route(470, C.deep, true)],
+  [quizTitle, ...QUIZ_ANS.flatMap(a => [quizQ, () => quizA(a)])],
   [0, 1, 2].map(k => () => net(k)),
   [() => qrShape()]
 ];
+// кроки, між якими частинки перетікають плавно (без перельоту)
+const COHERENT = { map: st => st === 1, chat: st => st > 0, team: st => st === TEAM_STEPS - 1 };

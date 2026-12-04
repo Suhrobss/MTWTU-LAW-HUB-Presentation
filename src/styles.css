@@ -139,3 +139,50 @@ html,body{height:100%;background:#000;overflow:hidden;color:var(--ink);font-fami
 .topic small{display:block;font:400 13px var(--f-mono);letter-spacing:.14em;color:var(--mute);margin-top:6px;text-transform:uppercase}
 .tval{font:500 28px var(--f-mono)}
 .wp p{font:400 18px/1.45 var(--f-text);color:#c3cde0;margin-top:12px}
+
+/* S5 карта */
+.map-t{top:116px}
+.mlabel{font:600 22px var(--f-text);color:#e6ecf7;white-space:nowrap}
+.mship{color:var(--amber);font:500 15px var(--f-mono);letter-spacing:.18em;text-transform:uppercase}
+.mhub{font:700 17px var(--f-display);letter-spacing:.16em;white-space:nowrap}
+.mhub span{color:var(--amber)}
+.map-cap{left:0;right:0;top:836px;text-align:center;font:400 30px var(--f-display);letter-spacing:-.01em}
+.map-cap span{color:var(--amber)}
+
+/* S8 реальне звернення */
+.chat-t{top:300px;max-width:620px}
+.chat-sub{left:96px;top:452px;font:500 16px var(--f-mono);letter-spacing:.2em;color:var(--amber);text-transform:uppercase;max-width:600px}
+.chat-panel{left:780px;top:146px;width:1042px;height:780px;border-radius:34px;background:rgba(6,10,20,.86);box-shadow:0 30px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden}
+.chat-panel,.chat-panel *{text-shadow:none!important}
+.chat-head{display:flex;align-items:center;gap:18px;padding:22px 30px;border-bottom:1px solid var(--line)}
+.chat-head .av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#2a4a8a,#13254a);display:grid;place-items:center;font:700 22px var(--f-display);font-style:normal;color:#dfe8f8;flex:none}
+.chat-head b{display:block;font:500 23px var(--f-text)}
+.chat-head small{display:block;font:400 14px var(--f-mono);letter-spacing:.12em;color:#6ee2a0;text-transform:uppercase;margin-top:4px}
+.chat-body{flex:1;display:flex;flex-direction:column;gap:18px;padding:24px 30px 26px}
+.chat-body .el{position:relative}
+.bub{max-width:800px;padding:16px 24px;border-radius:24px;font:400 24px/1.42 var(--f-text);color:#e6ecf7}
+.bin{align-self:flex-start;background:#13213d;border-bottom-left-radius:8px}
+.bout{align-self:flex-end;background:rgba(222,180,112,.13);border:1px solid rgba(222,180,112,.35);border-bottom-right-radius:8px}
+.bout small{display:block;font:500 13px var(--f-mono);letter-spacing:.2em;color:var(--amber);margin-bottom:6px}
+.chat-res .ok{position:absolute;left:24px;top:50%;width:56px;height:56px;margin-top:-28px;border-radius:50%;background:#6ee2a0;box-shadow:0 0 28px rgba(110,226,160,.55)}
+.chat-res .ok::after{content:"";position:absolute;left:19px;top:12px;width:13px;height:24px;border:solid #05070d;border-width:0 5px 5px 0;transform:rotate(45deg)}
+.chat-res{margin-top:auto;padding:16px 24px 16px 104px;border-radius:20px;background:rgba(110,226,160,.09);border:1px solid rgba(110,226,160,.35);min-height:84px}
+.chat-res b{display:block;font:700 22px/1.25 var(--f-display);letter-spacing:-.01em}
+.chat-res small{display:block;font:400 14px var(--f-mono);color:#9fe8c0;letter-spacing:.1em;margin-top:6px;text-transform:uppercase}
+
+/* S10 правда чи міф */
+.quiz-lead{left:0;right:0;top:640px;text-align:center;font:400 30px/1.45 var(--f-text);color:#c3cde0}
+.quiz-lead span{color:#6ee2a0}
+.quiz-no{left:0;right:0;top:478px;text-align:center;font:500 17px var(--f-mono);letter-spacing:.22em;color:var(--amber);text-transform:uppercase}
+.quiz-q{left:190px;right:190px;top:516px;text-align:center;font:700 54px/1.16 var(--f-display);letter-spacing:-.02em}
+.quiz-hint{left:0;right:0;top:770px;text-align:center;font:400 18px var(--f-mono);letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.quiz-a{left:250px;right:250px;top:694px;text-align:center;font:400 30px/1.42 var(--f-text);color:#c3cde0}
+.quiz-a b{color:var(--ink);font-weight:500}
+
+/* затемнення, підказка повороту, дотик */
+#blank{position:absolute;inset:0;background:#000;z-index:20;opacity:0;pointer-events:none;transition:opacity .45s}
+#blank.on{opacity:1}
+#rot-hint{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:30;padding:10px 18px;border-radius:999px;background:rgba(13,26,51,.94);border:1px solid rgba(140,165,210,.3);font:500 14px var(--f-mono);letter-spacing:.08em;color:#e6ecf7;opacity:0;pointer-events:none;transition:opacity .5s;white-space:nowrap}
+#rot-hint.on{opacity:1}
+#viewport{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{overscroll-behavior:none}

@@ -12,14 +12,18 @@ const stage = document.getElementById('stage'), cv = document.getElementById('fx
 let SC = 1, dpr = 1; // масштаб сцени та щільність пікселів
 
 // кольори частинок (індекси використовуються у фігурах)
-const COL = [[140,165,210],[223,232,248],[255,181,71],[80,98,138],[95,127,184],[222,180,112]];
-const C = { cool:0, bright:1, amber:2, dim:3, deep:4, gold:5 };
+const COL = [[140,165,210],[223,232,248],[255,181,71],[80,98,138],[95,127,184],[222,180,112],[110,226,160]];
+const C = { cool:0, bright:1, amber:2, dim:3, deep:4, gold:5, ok:6 };
 const rgba = (i, a = 1) => `rgba(${COL[i][0]},${COL[i][1]},${COL[i][2]},${a})`;
 
 let bg;
+let ROT = false; // телефон у портреті: сцену повернуто на 90°, щоб займала весь екран
 function fit() {
-  SC = Math.min(innerWidth / W, innerHeight / H); dpr = Math.min(devicePixelRatio || 1, 2);
-  stage.style.transform = `translate(-50%,-50%) scale(${SC})`;
+  ROT = matchMedia('(pointer:coarse)').matches && innerHeight > innerWidth * 1.05;
+  const vw = ROT ? innerHeight : innerWidth, vh = ROT ? innerWidth : innerHeight;
+  SC = Math.min(vw / W, vh / H); dpr = Math.min(devicePixelRatio || 1, 2);
+  stage.style.transform = `translate(-50%,-50%)${ROT ? ' rotate(90deg)' : ''} scale(${SC})`;
+  document.body.classList.toggle('rot', ROT);
   cv.width = Math.round(W * SC * dpr); cv.height = Math.round(H * SC * dpr);
   bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
   const g = bg.getContext('2d'); g.scale(SC * dpr, SC * dpr);
@@ -92,7 +96,7 @@ function frame(now) {
   if (cA > 0) { ctx.globalAlpha = cA; ctx.drawImage(cur.layer, 0, 0); }
   ctx.globalAlpha = 1;
   ctx.setTransform(SC * dpr, 0, 0, SC * dpr, 0, 0); ctx.globalCompositeOperation = 'lighter';
-  const sea_ = [[], [], [], []], on = []; for (let i = 0; i < 6; i++) on.push([]);
+  const sea_ = [[], [], [], []], on = []; for (let i = 0; i < COL.length; i++) on.push([]);
   for (let k = 0; k < N; k++) {
     const p = P[k]; let tx, ty;
     if (p.on) { tx = p.tx + (p.j ? Math.sin(t * 1.4 + k) * .7 : 0); ty = p.ty + (p.j ? Math.cos(t * 1.2 + k * .7) * .7 : 0); on[p.c].push(p); }
@@ -101,7 +105,7 @@ function frame(now) {
   }
   const SA = [.13, .3, .5, .78]; for (let ai = 0; ai < 4; ai++) { ctx.fillStyle = rgba(0, SA[ai]); const z = 1.3 + ai * .25; for (const p of sea_[ai]) ctx.fillRect(p.x - z / 2, p.y - z / 2, z, z); }
   const fade = 1 - (1 - PARTICLE_REST) * cA;
-  for (let ci = 0; ci < 6; ci++) { if (!on[ci].length) continue; ctx.fillStyle = rgba(ci, A[3] * fade); for (const p of on[ci]) ctx.fillRect(p.x - 1.25, p.y - 1.25, 2.5, 2.5); }
+  for (let ci = 0; ci < COL.length; ci++) { if (!on[ci].length) continue; ctx.fillStyle = rgba(ci, A[3] * fade); for (const p of on[ci]) ctx.fillRect(p.x - 1.25, p.y - 1.25, 2.5, 2.5); }
   ctx.globalCompositeOperation = 'source-over';
   requestAnimationFrame(frame);
 }
