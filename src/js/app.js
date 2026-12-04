@@ -20,8 +20,6 @@ function render(fast) {
     });
   }
   setShape(STEPS[cs][st](), fast, !fast && sl.id === 'team' && st === TEAM_STEPS - 1);
-  $('cur').textContent = String(cs + 1).padStart(2, '0');
-  $('ttl').textContent = sl.dataset.title;
   [...prog.children].forEach((b, i) => b.style.setProperty('--p', i < cs ? 1 : i === cs ? (st + 1) / STEPS[cs].length : 0));
   try { history.replaceState(null, '', `#${cs + 1}.${st}`); } catch (e) { /* закрите вікно перегляду */ }
 }
@@ -37,9 +35,8 @@ addEventListener('keydown', e => {
   else if (/^[1-9]$/.test(k)) go(+k - 1);
   else if ('fFаА'.includes(k)) { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
   else if ('hHрР'.includes(k)) $('help').classList.toggle('on');
-  $('hint').style.opacity = 0;
 });
-$('viewport').addEventListener('click', e => { (e.clientX < innerWidth / 3 ? prev : next)(); $('hint').style.opacity = 0; });
+$('viewport').addEventListener('click', e => { (e.clientX < innerWidth / 3 ? prev : next)(); });
 let mt; addEventListener('mousemove', () => { const v = $('viewport'); v.classList.add('cursor'); clearTimeout(mt); mt = setTimeout(() => v.classList.remove('cursor'), 1800); });
 addEventListener('resize', fit);
 
@@ -61,5 +58,4 @@ const fonts = ['900 100px Unbounded', '400 40px Unbounded', '700 40px Unbounded'
 Promise.race([Promise.all([...fonts, logoReady]), new Promise(r => setTimeout(r, 2500))]).then(() => {
   let h = []; try { h = location.hash.slice(1).split('.'); } catch (e) {}
   if (h[0] && !isNaN(+h[0])) go(+h[0] - 1, +(h[1] || 0), true); else render();
-  setTimeout(() => $('hint').style.opacity = 0, 6000);
 });

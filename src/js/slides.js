@@ -5,20 +5,20 @@
 const DATA = {
   // перегляди 63 відео в Instagram за темами — внутрішня таблиця відео (період не вказано)
   topics: [861872, 358799, 247721, 225648, 72259, 29061],
-  // консультації станом на 29.12.2025 (повідомлення ПРМТУ): 272 моряки, 52 працівники, решта без категорії
-  consultations: 346, seafarers: 272, workers: 52
+  // консультації за 2026 рік — оцінка ПРМТУ (≈5 на робочий день): 800 моряки, 100 працівники, 100 здобувачі освіти
+  consultations: 1000, seafarers: 800, workers: 100
 };
 const TOPIC_Y = [300, 385, 470, 555, 640, 725], TOPIC_X0 = 640, TOPIC_MAX = 980;
 
 /* ---------- 2. Напрями ---------- */
-const N2 = [330, 750, 1170, 1590];
+const N2 = [450, 930, 1410], N2Y = 420;
 function nodes(step) {
   const parts = [];
-  for (let k = 0; k < 3; k++) parts.push(line(N2[k] + 92, 470, N2[k + 1] - 92, 470, C.dim, 12));
+  for (let k = 0; k < N2.length - 1; k++) parts.push(line(N2[k] + 92, N2Y, N2[k + 1] - 92, N2Y, C.dim, 12));
   N2.forEach((x, k) => {
     const hot = step >= k + 1, act = step === k + 1;
-    parts.push(ring(x, 470, 80, hot ? 200 : 140, hot ? C.bright : C.dim));
-    if (hot) parts.push(disc(x, 470, act ? 58 : 46, act ? 420 : 260, act ? C.amber : C.cool));
+    parts.push(ring(x, N2Y, 80, hot ? 200 : 140, hot ? C.bright : C.dim));
+    if (hot) parts.push(disc(x, N2Y, act ? 58 : 46, act ? 420 : 260, act ? C.amber : C.cool));
   });
   return merge(...parts);
 }
@@ -28,11 +28,12 @@ const topicW = i => Math.max(8, TOPIC_MAX * DATA.topics[i] / DATA.topics[0]);
 function bars() { return merge(...DATA.topics.map((v, i) => rect(TOPIC_X0, TOPIC_Y[i] + 2, topicW(i), 44, i === 0 ? C.amber : i < 2 ? C.bright : C.cool))); }
 
 /* ---------- 4. Результати: одна клітинка = одна консультація ---------- */
-const waffle = []; for (let k = 0; k < DATA.consultations; k++) waffle.push({ x: 150 + (k % 35) * 25, y: 340 + ((k / 35) | 0) * 25, k });
+const WAF_COLS = 50, WAF_PITCH = 18; // 1000 клітинок = 50 × 20
+const waffle = []; for (let k = 0; k < DATA.consultations; k++) waffle.push({ x: 150 + (k % WAF_COLS) * WAF_PITCH, y: 340 + ((k / WAF_COLS) | 0) * WAF_PITCH, k });
 function wafflePts(stageN) {
-  const p = [], col = cl => cl.k < DATA.seafarers ? C.bright : cl.k < DATA.seafarers + DATA.workers ? C.deep : C.dim;
-  waffle.forEach(cl => { const c = col(cl); for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) p.push({ x: cl.x + dx * 4.5, y: cl.y + dy * 4.5, c }); });
-  return shape(p, g => { waffle.forEach(cl => { const c = col(cl); g.shadowBlur = 0; g.fillStyle = rgba(c, c === C.dim ? .9 : 1); g.fillRect(cl.x - 1, cl.y - 1, 11, 11); }); });
+  const p = [], col = cl => cl.k < DATA.seafarers ? C.bright : cl.k < DATA.seafarers + DATA.workers ? C.deep : C.amber;
+  waffle.forEach(cl => { const c = col(cl); for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) p.push({ x: cl.x + 3 + dx * 6, y: cl.y + 3 + dy * 6, c }); });
+  return shape(p, g => { waffle.forEach(cl => { const c = col(cl); g.shadowBlur = 0; g.fillStyle = rgba(c, 1); g.fillRect(cl.x, cl.y, 13, 13); }); });
 }
 
 /* ---------- 5. Команда ---------- */
@@ -102,11 +103,11 @@ function qrShape() {
 
 const STEPS = [
   [() => logo(660, 130, 600)],
-  [0, 1, 2, 3, 4].map(k => () => nodes(k)),
+  [0, 1, 2, 3].map(k => () => nodes(k)),
   [() => text('1 795 360', { y: 470, size: 270, max: 4800 }), () => bars(), () => text('213 000', { y: 450, size: 260, max: 4400 }), () => text('1 480', { y: 450, size: 300, max: 4400, accent: true })],
-  [() => text('346', { y: 470, size: 420, max: 4800, accent: true }), () => wafflePts(1), () => text('3 з 4', { y: 450, size: 300, max: 4600 })],
+  [() => text('1 000+', { y: 470, size: 380, max: 4800, accent: true }), () => wafflePts(1), () => text('600', { y: 450, size: 340, max: 4600 })],
   [...Array(TEAM_STEPS).keys()].map(k => () => teamShape(k)),
-  [() => text('ЧОМУ?', { y: 430, size: 300, max: 4400 }), () => text('ПРАВА', { y: 430, size: 280 }), () => text('ДОСТУП', { y: 430, size: 280 }), () => text('МОЛОДЬ', { y: 430, size: 280 }), () => text('РАЗОМ', { y: 430, size: 280, accent: true })],
+  [() => merge(text('ЧОМУ ВАРТО ЗНАТИ', { y: 400, size: 112, maxW: 1720, max: 3900 }), text('ПРО MTWTU LAW HUB?', { y: 560, size: 112, maxW: 1720, max: 3900, accent: true })), () => text('ПРАВА', { y: 430, size: 280 }), () => text('ДОСТУП', { y: 430, size: 280 }), () => text('МОЛОДЬ', { y: 430, size: 280 }), () => text('РАЗОМ', { y: 430, size: 280, accent: true })],
   [() => merge(route(410, C.cool, false), route(670, C.cool, false)), () => route(470, C.bright, true), () => route(470, C.deep, true)],
   [0, 1, 2].map(k => () => net(k)),
   [() => qrShape()]
